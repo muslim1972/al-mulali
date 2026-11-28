@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T10:28:08.086Z",
+  "generated_at": "2026-11-28T15:09:11.444Z",
   "algorithm": "sha256",
   "total_files": 19,
   "files": {
@@ -7,7 +7,7 @@
     "src/app/layout.tsx": "28b98e690b7e9c157c476fa9c169b7ca1f93c429b0c255386d6ec74872aa8144",
     "src/app/login/page.tsx": "e9ae6e5bdef910ec094c62308108bf2d4a4cb38ae784988d858c32deea828698",
     "src/components/Navbar.tsx": "d05cb84ed6480ab13cdcc0ad260fd44adb828ac3b5734209e44f6d3313ab74f3",
-    "src/context/AuthContext.tsx": "c8b89f7c4bfcee0860b4e687144327b9f4eda7b7b6a9d1ffb5598b9d6c1719df",
+    "src/context/AuthContext.tsx": "c15d3bdbbcd8e8cf26152689a41a5996232c8d4749951c301964447d26c656ac",
     "src/context/ThemeContext.tsx": "f50508ca1376f5248bd5a5c75ebfcec2b2a6a8a64fee8d572325c259279cd12f",
     "src/lib/types.ts": "5b341538946173154dd45bb703097cc8a8ccb82df830c259377b0b50f934e932",
     "src/lib/iraq-data.ts": "51485b53380bed5c062a3510e939baef0ab7d7fe3759f25b23c703055a362c38",
@@ -17,10 +17,10 @@
     "src/app/tree/page.tsx": "6151ce2a852289e73b541feb3ca1ec07d53aebf30a1de9049ece61e88f75b89d",
     "src/app/feed/page.tsx": "03a6d2320f4b9b704ac9b90f959f01630e004ae5aa029c3c32104e90e0018cbd",
     "src/lib/r2.ts": "76007e0c93cae47efbaaa1e689832b19d024e9181ae373e7d59cbbcdea6b5ba9",
-    "src/app/page.tsx": "519db713a48d6bcf84b8dd4fd966616cb715bec2df0b3a273a55ec9639fc437b",
+    "src/app/page.tsx": "3d2c3100375d72bfc054513066ef76b589929ad257679c8ed1dbc1afb66c29a5",
     "src/app/biographies/page.tsx": "f42ff123c1cc96e90b88efda44daaa61664036eb6cd4570261193f25e8b3155a",
-    "src/app/profile/page.tsx": "6d1dd450b044a33a319135abdc25e97a0cbee45adda839b6e520a0791d3e2bf1",
+    "src/app/profile/page.tsx": "45d36b8e8ee150e09c071d59b31f7cb4fafcdfb940b0c3fca04b6c80b9ff5924",
     "src/app/admin/page.tsx": "f65c566d444be0d998848a53cc446ca3558d019954f549080e2e5dbc1b4e6536",
-    "src/app/register/page.tsx": "63b23901ce43e0ba27d1b3eb5fa580b4b56e561bb6b74e1f38db9e9d1bfaa81d"
+    "src/app/register/page.tsx": "73f315d1acd743058b1e14b0b944c430140827f17ecf7ff71a8e8884cf0724de"
   }
 }

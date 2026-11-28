@@ -118,30 +118,38 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* أزرار العمل الرئيسية */}
-          <div className="pt-4 flex flex-wrap justify-center items-center gap-4">
+          {/* أزرار العمل الرئيسية الفورية */}
+          <div className="pt-4 flex flex-wrap justify-center items-center gap-3 sm:gap-4">
             <Link
-              href="/tree"
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold text-base transition-all shadow-md shadow-amber-900/20 hover:scale-105"
+              href="/login"
+              className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-950 font-black text-sm sm:text-base transition-all shadow-md shadow-amber-900/20 hover:scale-105"
             >
-              <TreePine className="w-5 h-5" />
-              <span>استعراض مشجر الأنساب</span>
-            </Link>
-
-            <Link
-              href="/feed"
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-stone-50 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 font-semibold text-base transition-all hover:scale-105 shadow-sm"
-            >
-              <MessageCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              <span>الحائط العام والمنشورات</span>
+              <Users className="w-5 h-5 text-stone-950" />
+              <span>تسجيل الدخول للأعضاء</span>
             </Link>
 
             <Link
               href="/register"
-              className="flex items-center gap-2 px-6 py-3.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900/80 dark:hover:bg-stone-800 text-amber-800 dark:text-amber-300 border border-amber-400/50 dark:border-amber-500/40 font-semibold text-base transition-all hover:scale-105"
+              className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-bold text-sm sm:text-base transition-all hover:scale-105 shadow-sm"
             >
-              <Users className="w-5 h-5" />
-              <span>طلب انتساب لأبناء العشيرة</span>
+              <CheckCircle2 className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <span>طلب انتساب وتوثيق نسب</span>
+            </Link>
+
+            <Link
+              href="/tree"
+              className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white hover:bg-stone-50 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 font-semibold text-sm sm:text-base transition-all hover:scale-105 shadow-sm"
+            >
+              <TreePine className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <span>مشجر الأنساب</span>
+            </Link>
+
+            <Link
+              href="/feed"
+              className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900/80 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800 font-semibold text-sm sm:text-base transition-all hover:scale-105"
+            >
+              <MessageCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <span>الحائط العام</span>
             </Link>
           </div>
         </div>

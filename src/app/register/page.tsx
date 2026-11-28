@@ -21,8 +21,11 @@ import {
   Lock, 
   CheckCircle2, 
   AlertCircle,
-  HelpCircle,
-  Sparkles
+  KeyRound,
+  Eye,
+  EyeOff,
+  Sparkles,
+  LogIn
 } from "lucide-react";
 
 export default function RegisterPage() {
@@ -32,6 +35,9 @@ export default function RegisterPage() {
   // 1. البيانات الأساسية
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [gender, setGender] = useState<Gender>("male");
   const [dob, setDob] = useState("");
   const [motherName, setMotherName] = useState("");
@@ -142,6 +148,20 @@ export default function RegisterPage() {
       setErrorMessage("يرجى إدخال البريد الإلكتروني للمتابعة.");
       return;
     }
+    if (password) {
+      if (password.length < 6) {
+        setErrorMessage("كلمة المرور يجب أن لا تقل عن 6 خانات.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setErrorMessage("كلمة المرور وتأكيدها غير متطابقين.");
+        return;
+      }
+    } else {
+      setErrorMessage("يرجى تعيين كلمة مرور لحسابك الشخصي.");
+      return;
+    }
+
     if (!dob) {
       setErrorMessage("يرجى تحديد تاريخ الميلاد.");
       return;
@@ -163,6 +183,7 @@ export default function RegisterPage() {
       const res = await submitRegistration({
         fullName,
         email,
+        password,
         gender,
         dob,
         motherName,
@@ -174,7 +195,9 @@ export default function RegisterPage() {
       });
 
       if (res.success) {
-        setSubmitSuccess(res.message);
+        setSubmitSuccess(res.message || "تم تسجيل طلبك بنجاح!");
+      } else {
+        setErrorMessage(res.error || "تعذر إرسال الطلب، يرجى المحاولة لاحقاً.");
       }
     } catch (err: any) {
       setErrorMessage(err.message || "حدث خطأ غير متوقع أثناء إرسال الطلب.");
@@ -191,22 +214,30 @@ export default function RegisterPage() {
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold font-amiri text-stone-900 dark:text-stone-100">
-            تم استلام طلب انتسابك بنجاح!
+            تم استلام وتوثيق طلبك بنجاح!
           </h2>
           <p className="text-stone-700 dark:text-stone-300 text-sm leading-relaxed max-w-lg mx-auto">
             {submitSuccess}
           </p>
-          <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-400 space-y-1">
+          <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-400 space-y-1.5 text-right">
             <p><strong>الاسم الرباعي:</strong> {fullName}</p>
+            <p><strong>البريد الإلكتروني:</strong> {email}</p>
             <p><strong>المحافظة والسكن:</strong> {governorate} — {district}</p>
-            <p className="text-amber-700 dark:text-amber-400 font-bold">حالة الحساب: بانتظار اعتماد المشرفين (Pending Approval)</p>
+            <p><strong>حالة الحساب:</strong> تم التوثيق في قاعدة البيانات السحابية (Supabase)</p>
           </div>
-          <div className="pt-4 flex justify-center gap-3">
+          <div className="pt-4 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/login"
+              className="px-6 py-2.5 rounded-xl bg-amber-500 text-stone-950 font-bold text-sm hover:bg-amber-400 transition shadow-sm flex items-center gap-2"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>الانتقال لتسجيل الدخول</span>
+            </Link>
             <Link
               href="/"
-              className="px-6 py-2.5 rounded-xl bg-amber-500 text-stone-950 font-bold text-sm hover:bg-amber-400 transition shadow-sm"
+              className="px-6 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition"
             >
-              العودة للرئيسية
+              الصفحة الرئيسية
             </Link>
           </div>
         </div>
@@ -219,13 +250,13 @@ export default function RegisterPage() {
       {/* رأس الصفحة */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-400 text-xs font-bold">
-          <UserCheck className="w-4 h-4" /> طلب انتساب لأبناء العشيرة
+          <UserCheck className="w-4 h-4" /> طلب انتساب وتوثيق حساب جديد
         </div>
         <h1 className="text-2xl sm:text-4xl font-extrabold font-amiri text-stone-900 dark:text-stone-100">
-          استمارة توثيق النسب لعشيرة الملالي العنزية
+          استمارة انتساب أبناء وبنات عشيرة الملالي العنزية
         </h1>
         <p className="text-stone-600 dark:text-stone-400 text-xs sm:text-sm max-w-xl mx-auto">
-          أحفاد الملة عبد الله والملة محمود — تُجمع هذه البيانات لبناء الروابط الشجرية بدقة متناهية تحت مظلة مجلس الإشراف.
+          أحفاد الملة عبد الله والملة محمود بالنجف الأشرف — يمكنك إنشاء حسابك وتعيين كلمة المرور الخاصة بك لتوثيق نسبك في الشجرة.
         </p>
       </div>
 
@@ -238,11 +269,11 @@ export default function RegisterPage() {
 
       {/* نموذج الاستمارة المفصلة */}
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* 1. المعلومات الشخصية الأساسية */}
+        {/* 1. المعلومات الشخصية الأساسية وبيانات الدخول */}
         <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-6 shadow-sm dark:shadow-xl transition-colors">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-base border-b border-stone-100 dark:border-stone-800 pb-3">
             <Users className="w-5 h-5" />
-            <span>1. البيانات الشخصية الثبوتية</span>
+            <span>1. البيانات الشخصية الثبوتية وحساب الدخول</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
@@ -255,22 +286,65 @@ export default function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="مثال: مسلم عقيل عبد الحسن العنزي"
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-sm"
               />
             </div>
 
             {/* البريد الإلكتروني */}
-            <div className="space-y-1.5">
-              <label className="font-semibold text-stone-800 dark:text-stone-200">البريد الإلكتروني (لتسجيل الدخول) *</label>
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="font-semibold text-stone-800 dark:text-stone-200">البريد الإلكتروني (المعتمد لتسجيل الدخول) *</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono text-sm"
               />
-              <span className="text-[10px] text-stone-500">لا يتطلب تحققاً من البريد خلال مرحلة التطوير الحالية.</span>
+            </div>
+
+            {/* كلمة المرور الشخصية */}
+            <div className="space-y-1.5">
+              <label className="font-semibold text-stone-800 dark:text-stone-200 flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  كلمة المرور الخاصة بك *
+                </span>
+                <span className="text-[10px] text-stone-500">6 خانات على الأقل</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="اختر كلمة سر تتذكرها"
+                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono text-sm pl-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* تأكيد كلمة المرور */}
+            <div className="space-y-1.5">
+              <label className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                تأكيد كلمة المرور *
+              </label>
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="أعد كتابة كلمة المرور"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono text-sm"
+              />
             </div>
 
             {/* الجنس */}
@@ -279,7 +353,7 @@ export default function RegisterPage() {
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-sm"
               >
                 <option value="male">ذكر (ابن العشيرة)</option>
                 <option value="female">أنثى (بنت العشيرة - مشمولة بالستر التام)</option>
@@ -297,7 +371,7 @@ export default function RegisterPage() {
                 required
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-sm"
               />
             </div>
 
@@ -316,7 +390,7 @@ export default function RegisterPage() {
                 value={motherName}
                 onChange={(e) => setMotherName(e.target.value)}
                 placeholder="أدخل اسم الأم الرباعي كاملاً"
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-rose-500"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-rose-500 text-sm"
               />
               <span className="text-[10px] text-stone-500 dark:text-stone-400">
                 هذا الحقل يخضع للحصانة والستر الصارم ولا يظهر للأعضاء الذكور إطلاقاً.
@@ -324,7 +398,7 @@ export default function RegisterPage() {
             </div>
 
             {/* رقم الهاتف الشخصي */}
-            <div className="space-y-1.5 sm:col-span-2">
+            <div className="space-y-1.5">
               <label className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1">
                 <Phone className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>رقم الهاتف الشخصي المعتمد *</span>
@@ -335,92 +409,94 @@ export default function RegisterPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+964 780 000 0000"
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono text-sm"
               />
             </div>
           </div>
         </div>
 
-        {/* 2. الحالة الاجتماعية وسجل الزوجات */}
+        {/* 2. الحالة الاجتماعية والزوجات (شرطي) */}
         <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-6 shadow-sm dark:shadow-xl transition-colors">
           <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-3">
             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-base">
               <Heart className="w-5 h-5 text-rose-500" />
-              <span>2. الحالة الاجتماعية والزوجات</span>
+              <span>2. الحالة الاجتماعية وسجل الزوجات</span>
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-semibold text-stone-800 dark:text-stone-200 cursor-pointer">
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={isMarried}
                 onChange={(e) => setIsMarried(e.target.checked)}
-                className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 bg-stone-100 dark:bg-stone-950 border-stone-300 dark:border-stone-700"
+                className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-stone-300 dark:border-stone-700"
               />
-              <span>متزوج / متزوجة</span>
+              <span className="text-xs font-bold text-stone-800 dark:text-stone-200">متزوج</span>
             </label>
           </div>
 
           {isMarried && (
-            <div className="space-y-5">
-              <div className="max-w-xs space-y-1.5 text-xs">
-                <label className="font-semibold text-stone-800 dark:text-stone-200">عدد الزوجات (اختر من 1 إلى 4) *</label>
+            <div className="space-y-6 text-xs">
+              {/* قائمة عدد الزوجات المنسدلة (1 إلى 4 فقط) */}
+              <div className="space-y-1.5 max-w-xs">
+                <label className="font-semibold text-stone-800 dark:text-stone-200">
+                  عدد الزوجات (اختر من 1 إلى 4 فقط) *
+                </label>
                 <select
                   value={wivesCount}
-                  onChange={(e) => handleWivesCountChange(Number(e.target.value))}
-                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                  onChange={(e) => handleWivesCountChange(parseInt(e.target.value, 10))}
+                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-sm font-bold"
                 >
-                  <option value={1}>1 (زوجة واحدة)</option>
-                  <option value={2}>2 (زوجتان)</option>
-                  <option value={3}>3 (ثلاث زوجات)</option>
-                  <option value={4}>4 (أربع زوجات)</option>
+                  <option value={1}>زوجة واحدة (1)</option>
+                  <option value={2}>زوجتان (2)</option>
+                  <option value={3}>ثلاث زوجات (3)</option>
+                  <option value={4}>أربع زوجات (4)</option>
                 </select>
               </div>
 
+              {/* سطور بيانات الزوجات المتكررة بحسب العدد المختار */}
               <div className="space-y-4">
                 {wives.map((wife, idx) => (
                   <div
                     key={wife.wife_number}
                     className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950/80 border border-stone-200 dark:border-stone-800 space-y-3"
                   >
-                    <div className="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-400 text-[10px] flex items-center justify-center font-mono">
-                        {wife.wife_number}
-                      </span>
+                    <div className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                      <Heart className="w-4 h-4 text-rose-500" />
                       <span>بيانات الزوجة رقم ({wife.wife_number})</span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1">
-                        <label className="text-stone-700 dark:text-stone-300 font-medium">اسم الزوجة *</label>
+                        <label className="text-[11px] font-medium text-stone-600 dark:text-stone-400">اسم الزوجة الرباعي *</label>
                         <input
                           type="text"
-                          required
+                          required={isMarried}
                           value={wife.wife_name}
                           onChange={(e) => handleWifeDetailChange(idx, "wife_name", e.target.value)}
-                          placeholder="اسم الزوجة الكريمة"
-                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-xl px-3 py-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          placeholder="الاسم الرباعي للزوجة"
+                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-lg px-3 py-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-xs"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-stone-700 dark:text-stone-300 font-medium">عشيرة الزوجة *</label>
+                        <label className="text-[11px] font-medium text-stone-600 dark:text-stone-400">عشيرة الزوجة *</label>
                         <input
                           type="text"
-                          required
+                          required={isMarried}
                           value={wife.wife_tribe}
                           onChange={(e) => handleWifeDetailChange(idx, "wife_tribe", e.target.value)}
-                          placeholder="مثال: العنزية، الجبورية، الخفاجية..."
-                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-xl px-3 py-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          placeholder="مثال: الجبور، بني حسن، العنزية..."
+                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-lg px-3 py-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-xs"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-stone-700 dark:text-stone-300 font-medium">تاريخ الزواج</label>
+                        <label className="text-[11px] font-medium text-stone-600 dark:text-stone-400">تاريخ الزواج</label>
                         <input
                           type="date"
                           value={wife.marriage_date}
                           onChange={(e) => handleWifeDetailChange(idx, "marriage_date", e.target.value)}
-                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-xl px-3 py-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-lg px-3 py-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-xs"
                         />
                       </div>
                     </div>
@@ -431,176 +507,174 @@ export default function RegisterPage() {
           )}
         </div>
 
-        {/* 3. سجل الأبناء الكلي والجدول المرقّم */}
+        {/* 3. سجل الأبناء الكلي والجدول التفاعلي */}
         <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-6 shadow-sm dark:shadow-xl transition-colors">
-          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-base border-b border-stone-100 dark:border-stone-800 pb-3">
-            <Users className="w-5 h-5" />
-            <span>3. جدول الأبناء (ذكوراً وإناثاً)</span>
+          <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-3">
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-base">
+              <Users className="w-5 h-5 text-amber-500" />
+              <span>3. سجل الأبناء والذرية (ذكوراً وإناثاً)</span>
+            </div>
           </div>
 
-          <div className="max-w-xs space-y-1.5 text-xs">
-            <label className="font-semibold text-stone-800 dark:text-stone-200">
-              عدد الأبناء الكلي (ذكوراً وإناثاً) — إدخال رقمي يدوي *
-            </label>
-            <input
-              type="number"
-              min={0}
-              max={30}
-              value={childrenTotalCount}
-              onChange={(e) => handleChildrenCountChange(e.target.value)}
-              className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono text-center font-bold text-base"
-            />
-          </div>
+          <div className="space-y-5 text-xs">
+            {/* إدخال يدوي لعدد الأبناء الكلي */}
+            <div className="max-w-xs space-y-1.5">
+              <label className="font-semibold text-stone-800 dark:text-stone-200">
+                عدد الأبناء الكلي (ذكوراً وإناثاً معاً)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={30}
+                value={childrenTotalCount === 0 ? "" : childrenTotalCount}
+                onChange={(e) => handleChildrenCountChange(e.target.value)}
+                placeholder="أدخل عدد الأبناء (مثلاً: 3)"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-bold text-sm"
+              />
+              <span className="text-[10px] text-stone-500">
+                سيظهر جدول بالأسطر بعدد الأبناء المدخل أعلاه تلقائياً.
+              </span>
+            </div>
 
-          {children.length > 0 && (
-            <div className="space-y-4">
-              <div className="text-xs font-semibold text-stone-600 dark:text-stone-400">
-                جدول بيانات الأبناء ({children.length} سطر):
-              </div>
-
-              <div className="space-y-3">
-                {children.map((child, idx) => (
-                  <div
-                    key={child.child_order}
-                    className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950/80 border border-stone-200 dark:border-stone-800 space-y-3 text-xs"
-                  >
-                    <div className="flex items-center justify-between text-amber-800 dark:text-amber-300 font-bold">
-                      <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-400 text-[10px] flex items-center justify-center font-mono">
+            {/* جدول الأبناء المرقم بالأسطر */}
+            {children.length > 0 && (
+              <div className="overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-800">
+                <table className="w-full text-right text-xs">
+                  <thead className="bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-bold">
+                    <tr>
+                      <th className="p-3 w-10 text-center">ت</th>
+                      <th className="p-3 min-w-[150px]">اسم الابن / البنت *</th>
+                      <th className="p-3 min-w-[100px]">الجنس</th>
+                      <th className="p-3 min-w-[130px]">المواليد (اليوم/الشهر/السنة)</th>
+                      <th className="p-3 text-center min-w-[80px]">متزوج؟</th>
+                      <th className="p-3 min-w-[100px]">عدد أبنائه</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-200 dark:divide-stone-800 bg-white dark:bg-stone-900">
+                    {children.map((child, idx) => (
+                      <tr key={child.child_order} className="hover:bg-stone-50/50 dark:hover:bg-stone-800/40">
+                        <td className="p-3 text-center font-bold text-amber-700 dark:text-amber-400">
                           {child.child_order}
-                        </span>
-                        <span>الابن / الابنة #{child.child_order}</span>
-                      </div>
-                      <label className="flex items-center gap-1.5 text-[11px] text-stone-700 dark:text-stone-300 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={child.is_married}
-                          onChange={(e) => handleChildDetailChange(idx, "is_married", e.target.checked)}
-                          className="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 bg-white dark:bg-stone-900 border-stone-300 dark:border-stone-700"
-                        />
-                        <span>متزوج / متزوجة</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                      <div className="space-y-1 sm:col-span-2">
-                        <label className="text-stone-600 dark:text-stone-400">اسم الابن / الابنة *</label>
-                        <input
-                          type="text"
-                          required
-                          value={child.name}
-                          onChange={(e) => handleChildDetailChange(idx, "name", e.target.value)}
-                          placeholder="الاسم الصريح"
-                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-xl px-3 py-1.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-stone-600 dark:text-stone-400">الجنس *</label>
-                        <select
-                          value={child.gender}
-                          onChange={(e) => handleChildDetailChange(idx, "gender", e.target.value)}
-                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-xl px-2.5 py-1.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
-                        >
-                          <option value="male">ذكر</option>
-                          <option value="female">أنثى (محفوظة بالستر)</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-stone-600 dark:text-stone-400">تاريخ الميلاد *</label>
-                        <input
-                          type="date"
-                          required
-                          value={child.dob}
-                          onChange={(e) => handleChildDetailChange(idx, "dob", e.target.value)}
-                          className="w-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-xl px-2 py-1.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
-                        />
-                      </div>
-
-                      {child.is_married && (
-                        <div className="space-y-1 sm:col-span-4 bg-white dark:bg-stone-900/40 p-2.5 rounded-xl border border-stone-200 dark:border-stone-800">
-                          <label className="text-stone-800 dark:text-stone-300 font-medium">عدد أبنائه (ذكوراً وإناثاً معاً):</label>
+                        </td>
+                        <td className="p-2">
+                          <input
+                            type="text"
+                            required
+                            value={child.name}
+                            onChange={(e) => handleChildDetailChange(idx, "name", e.target.value)}
+                            placeholder={`اسم الابن رقم ${child.child_order}`}
+                            className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          />
+                        </td>
+                        <td className="p-2">
+                          <select
+                            value={child.gender}
+                            onChange={(e) => handleChildDetailChange(idx, "gender", e.target.value as Gender)}
+                            className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-lg px-2 py-1.5 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          >
+                            <option value="male">ذكر 👦</option>
+                            <option value="female">أنثى 👧</option>
+                          </select>
+                        </td>
+                        <td className="p-2">
+                          <input
+                            type="date"
+                            value={child.dob}
+                            onChange={(e) => handleChildDetailChange(idx, "dob", e.target.value)}
+                            className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-lg px-2 py-1.5 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                          />
+                        </td>
+                        <td className="p-2 text-center">
+                          <input
+                            type="checkbox"
+                            checked={child.is_married}
+                            onChange={(e) => handleChildDetailChange(idx, "is_married", e.target.checked)}
+                            className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-stone-300 dark:border-stone-700"
+                          />
+                        </td>
+                        <td className="p-2">
                           <input
                             type="number"
                             min={0}
                             value={child.children_count}
-                            onChange={(e) => handleChildDetailChange(idx, "children_count", Number(e.target.value))}
-                            className="w-32 bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-lg px-2 py-1 text-stone-900 dark:text-stone-100 font-mono text-center mr-2"
+                            onChange={(e) => handleChildDetailChange(idx, "children_count", parseInt(e.target.value, 10) || 0)}
+                            className="w-20 bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-lg px-2 py-1.5 text-xs text-stone-900 dark:text-stone-100 text-center focus:outline-none focus:border-amber-500"
                           />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* 4. عنوان السكن والمحافظة والحي */}
+        {/* 4. عنوان السكن (المحافظة والحي مع ذاكرة الاقتراحات) */}
         <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-6 shadow-sm dark:shadow-xl transition-colors">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-base border-b border-stone-100 dark:border-stone-800 pb-3">
-            <MapPin className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-            <span>4. عنوان السكن والإقامة</span>
+            <MapPin className="w-5 h-5" />
+            <span>4. عنوان ومقر السكن الحالي</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
+            {/* المحافظة (قائمة كامل محافظات العراق بطول 5 خيارات مع سكرول) */}
             <div className="space-y-1.5">
               <label className="font-semibold text-stone-800 dark:text-stone-200">
-                المحافظة (قائمة الـ 19 محافظة العراقية) *
+                المحافظة (اختر من محافظات العراق) *
               </label>
               <select
                 size={5}
                 value={governorate}
                 onChange={(e) => handleGovernorateChange(e.target.value)}
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-2xl p-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 max-h-[140px] overflow-y-auto leading-relaxed"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl p-2 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 overflow-y-auto leading-relaxed"
               >
                 {IRAQI_GOVERNORATES.map((gov) => (
-                  <option key={gov} value={gov} className="py-1 px-2 rounded hover:bg-amber-100 dark:hover:bg-amber-600/20">
+                  <option key={gov} value={gov} className="p-2 hover:bg-amber-500/20 rounded-lg cursor-pointer">
                     {gov}
                   </option>
                 ))}
               </select>
-              <span className="text-[10px] text-stone-500">القائمة منسدلة بطول 5 أسطر مع سكرول لسهولة الاختيار.</span>
             </div>
 
+            {/* الحي / المنطقة مع ذاكرة اقتراحات سابقة للمحافظة */}
             <div className="space-y-1.5 relative">
               <label className="font-semibold text-stone-800 dark:text-stone-200 flex items-center justify-between">
-                <span>الحي / القضاء (إدخال يدوي مع ذاكرة اقتراح ذكية) *</span>
-                <span className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">ذاكرة المحافظة مفعّلة</span>
+                <span>الحي أو القضاء *</span>
+                <span className="text-[10px] text-amber-700 dark:text-amber-400">مع ذاكرة اقتراحات</span>
               </label>
               <input
                 type="text"
                 required
                 value={district}
+                onFocus={() => setShowDistrictSuggestions(true)}
                 onChange={(e) => {
                   setDistrict(e.target.value);
                   setShowDistrictSuggestions(true);
                 }}
-                onFocus={() => setShowDistrictSuggestions(true)}
-                placeholder="مثال: حي الغدير، الكوفة، المدينة القديمة..."
-                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500"
+                placeholder="أدخل اسم الحي أو القضاء"
+                className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 text-sm"
               />
 
+              {/* قائمة الاقتراحات الذكية من ذاكرة المحافظة */}
               {showDistrictSuggestions && suggestedDistricts.length > 0 && (
-                <div className="absolute z-10 w-full mt-1 bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-2xl p-2 shadow-2xl max-h-40 overflow-y-auto space-y-1">
-                  <div className="text-[10px] text-stone-500 px-2 py-0.5 border-b border-stone-100 dark:border-stone-800 font-semibold">
-                    أحياء ومناطق مقترحة في {governorate}:
+                <div className="absolute z-10 w-full mt-1 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-lg p-2 max-h-48 overflow-y-auto text-xs space-y-1">
+                  <div className="text-[10px] text-stone-400 px-2 py-1 font-bold">
+                    أحياء مقترحة في {governorate}:
                   </div>
                   {suggestedDistricts
-                    .filter((d) => !district.trim() || d.includes(district.trim()))
-                    .map((item) => (
+                    .filter((d) => d.toLowerCase().includes(district.toLowerCase()))
+                    .map((d) => (
                       <button
-                        key={item}
+                        key={d}
                         type="button"
                         onClick={() => {
-                          setDistrict(item);
+                          setDistrict(d);
                           setShowDistrictSuggestions(false);
                         }}
-                        className="w-full text-right px-2 py-1 text-xs text-stone-800 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-amber-600/20 rounded-lg transition"
+                        className="w-full text-right px-3 py-1.5 rounded-lg hover:bg-amber-500/15 text-stone-800 dark:text-stone-200 transition"
                       >
-                        {item}
+                        {d}
                       </button>
                     ))}
                 </div>
@@ -609,18 +683,29 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* زر الإرسال */}
-        <div className="text-center pt-4 space-y-3">
+        {/* زر الحفظ والإرسال */}
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-stone-500 dark:text-stone-400 text-center sm:text-right">
+            بالنقر على حفظ وإرسال، فإنك تؤكد صحة البيانات لغرض التوثيق العشائري الدقيق في الشجرة السحابية.
+          </p>
+
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full sm:w-80 py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-950 font-extrabold text-base transition-all shadow-md shadow-amber-900/20 hover:scale-105 disabled:opacity-50"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-950 font-bold text-sm transition-all shadow-md shadow-amber-900/20 disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            {isSubmitting ? "جارٍ إرسال الطلب..." : "حفظ وإرسال طلب التسجيل"}
+            {isSubmitting ? (
+              <>
+                <Sparkles className="w-4 h-4 animate-spin" />
+                <span>جارٍ التوثيق والإرسال...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>حفظ وإنشاء حساب الانتساب</span>
+              </>
+            )}
           </button>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
-            بالنقر على الإرسال، فإنك تؤكد صحة البيانات العشائرية وتنتظر إشعار اعتماد الحساب من المشرفين.
-          </p>
         </div>
       </form>
     </div>

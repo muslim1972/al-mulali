@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { UserProfile, UserRole, Gender, WifeEntry, ChildEntry } from "@/lib/types";
 import { createClient } from "@/utils/supabase/client";
 
@@ -11,11 +11,13 @@ interface AuthContextType {
   gender: Gender;
   isDeveloper: boolean;
   isSupervisor: boolean;
-  login: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
+  isLoading: boolean;
+  login: (email: string, pass: string) => Promise<{ success: boolean; error?: string; message?: string }>;
+  logout: () => Promise<void>;
   submitRegistration: (data: {
     fullName: string;
     email: string;
+    password?: string;
     gender: Gender;
     dob: string;
     motherName: string;
@@ -24,104 +26,185 @@ interface AuthContextType {
     district: string;
     wives: WifeEntry[];
     children: ChildEntry[];
-  }) => Promise<{ success: boolean; message: string }>;
+  }) => Promise<{ success: boolean; message?: string; error?: string }>;
+  changePassword: (newPassword: string) => Promise<{ success: boolean; error?: string }>;
+  updateProfileData: (
+    data: Partial<UserProfile>,
+    wives?: WifeEntry[],
+    children?: ChildEntry[]
+  ) => Promise<{ success: boolean; error?: string }>;
+  loadFamilyDetails: (profileId: string) => Promise<{ wives: WifeEntry[]; children: ChildEntry[] }>;
   testSwitchRole: (newRole: UserRole, gender?: Gender) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// حساب المطور الافتراضي للمهندس مسلم عقيل
-const DEFAULT_DEV_PROFILE: UserProfile = {
-  id: "dev-muslim-1972",
-  email: "muslimakkeel@gmail.com",
-  full_name: "م. مسلم عقيل عبد الحسن العنزي",
-  gender: "male",
-  dob: "1972-07-01",
-  mother_name: "محفوظة في السجل المصون",
-  phone: "+9647800000000",
-  governorate: "النجف الأشرف",
-  district: "حي الغدير",
-  role: "developer",
-  is_approved: true,
-  avatar_url: "/avatars/eng_muslim.jpg",
-  bio: "مطور المنظومة ومهندس النظم المعماري — باحث مستقل ومؤلف إطار عمل B.R.I.C.K ومحرك الإنفاذ الحتمي."
-};
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("almulali_active_user");
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return DEFAULT_DEV_PROFILE; // المهندس مسلم مسجل افتراضياً بصلاحيات المطور
-  });
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const supabase = createClient();
 
-  useEffect(() => {
-    if (user && typeof window !== "undefined") {
-      localStorage.setItem("almulali_active_user", JSON.stringify(user));
-    }
-  }, [user]);
-
-  const login = async (email: string, pass: string) => {
-    // التحقق التجريبي بدون تحقق ايميل كما طلب المهندس مسلم
-    if (email.toLowerCase().includes("muslim") || email === "muslimakkeel@gmail.com") {
-      setUser(DEFAULT_DEV_PROFILE);
-      return { success: true };
-    }
-
-    // فحص المستخدمين المسجلين في الذاكرة المحلية أو سوبابيس
+  // جلب الملف الشخصي وربطه بـ auth_id
+  const fetchUserProfile = useCallback(async (authId: string, email?: string): Promise<UserProfile | null> => {
     try {
-      const storedUsers = localStorage.getItem("almulali_registered_users");
-      if (storedUsers) {
-        const list: UserProfile[] = JSON.parse(storedUsers);
-        const found = list.find(u => u.email.toLowerCase() === email.toLowerCase());
-        if (found) {
-          if (!found.is_approved) {
-            return { success: false, error: "حسابك لا يزال قيد مراجعة المشرفين وسيتم إشعارك فور تفعيله." };
+      // 1. البحث بواسطة auth_id أو email
+      let query = supabase.from("profiles").select("*");
+      if (email) {
+        query = query.or(`auth_id.eq.${authId},email.eq.${email.toLowerCase()}`);
+      } else {
+        query = query.eq("auth_id", authId);
+      }
+
+      const { data, error } = await query.maybeSingle();
+
+      if (error) {
+        console.error("خطأ استرجاع الملف الشخصي من Supabase:", error);
+        return null;
+      }
+
+      if (data) {
+        // إذا كان الحساب غير مربوط بـ auth_id، نقوم بتحديثه
+        if (!data.auth_id) {
+          await supabase.from("profiles").update({ auth_id: authId }).eq("id", data.id);
+          data.auth_id = authId;
+        }
+
+        const profile: UserProfile = {
+          id: data.id,
+          email: data.email,
+          full_name: data.full_name,
+          gender: data.gender,
+          dob: data.dob,
+          mother_name: data.mother_name,
+          phone: data.phone || "",
+          governorate: data.governorate,
+          district: data.district,
+          role: data.role as UserRole,
+          is_approved: data.is_approved,
+          avatar_url: data.avatar_url,
+          bio: data.bio,
+          created_at: data.created_at
+        };
+
+        setUser(profile);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("almulali_active_user", JSON.stringify(profile));
+        }
+        return profile;
+      }
+    } catch (err) {
+      console.error("فشل معالجة استرجاع الملف الشخصي:", err);
+    }
+    return null;
+  }, [supabase]);
+
+  // التحقق الأولي من جلسة Supabase والاشتراك في تغيرات الجلسة
+  useEffect(() => {
+    let isMounted = true;
+
+    const initAuth = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && isMounted) {
+          await fetchUserProfile(session.user.id, session.user.email);
+        } else if (isMounted) {
+          // التحقق مما إذا كان هناك مستخدم محفوظ محلياً
+          const saved = localStorage.getItem("almulali_active_user");
+          if (saved) {
+            try {
+              const parsed = JSON.parse(saved);
+              // لا نعيّن تلقائياً إلا إذا كان حقيقياً
+              if (parsed && parsed.id) {
+                setUser(parsed);
+              }
+            } catch {
+              localStorage.removeItem("almulali_active_user");
+            }
           }
-          setUser(found);
-          return { success: true };
+        }
+      } catch (err) {
+        console.error("خطأ تهيئة الجلسة:", err);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
         }
       }
-    } catch {
-      // fallback
-    }
-
-    // مستخدم افتراضي للتجربة
-    const demoUser: UserProfile = {
-      id: "demo-user-" + Date.now(),
-      email,
-      full_name: "عضو تجريبي من عشيرة الملالي",
-      gender: "male",
-      dob: "1990-01-01",
-      mother_name: "أم العضو",
-      phone: "+9647800000000",
-      governorate: "النجف الأشرف",
-      district: "حي الغدير",
-      role: "member",
-      is_approved: true,
-      bio: "أحد أبناء عشيرة الملالي الكرام."
     };
-    setUser(demoUser);
-    return { success: true };
-  };
 
-  const logout = () => {
-    setUser(null);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("almulali_active_user");
+    initAuth();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        if (session?.user) {
+          await fetchUserProfile(session.user.id, session.user.email);
+        }
+      } else if (event === "SIGNED_OUT") {
+        setUser(null);
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("almulali_active_user");
+        }
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase, fetchUserProfile]);
+
+  // تسجيل الدخول الحقيقي عبر Supabase Auth
+  const login = async (email: string, pass: string): Promise<{ success: boolean; error?: string; message?: string }> => {
+    try {
+      const cleanEmail = email.trim().toLowerCase();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: pass,
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      if (data.user) {
+        const profile = await fetchUserProfile(data.user.id, data.user.email);
+        if (profile) {
+          if (!profile.is_approved && profile.role !== "developer") {
+            return {
+              success: true,
+              message: "تم تسجيل الدخول بنجاح! حسابك بانتظار اعتماد المشرفين وستتمكن من المشاركة الكاملة فور التفعيل."
+            };
+          }
+          return { success: true };
+        }
+        return { success: true };
+      }
+
+      return { success: false, error: "تعذر استرجاع بيانات الحساب." };
+    } catch (err: any) {
+      return { success: false, error: err.message || "حدث خطأ غير متوقع أثناء تسجيل الدخول." };
     }
   };
 
+  // تسجيل الخروج
+  const logout = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignore
+    } finally {
+      setUser(null);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("almulali_active_user");
+      }
+    }
+  };
+
+  // إنشاء حساب وتقديم طلب انتساب جديد
   const submitRegistration = async (data: {
     fullName: string;
     email: string;
+    password?: string;
     gender: Gender;
     dob: string;
     motherName: string;
@@ -130,88 +213,288 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     district: string;
     wives: WifeEntry[];
     children: ChildEntry[];
-  }) => {
-    const newProfile: UserProfile = {
-      id: "pending-" + Date.now(),
-      email: data.email,
-      full_name: data.fullName,
-      gender: data.gender,
-      dob: data.dob,
-      mother_name: data.motherName,
-      phone: data.phone,
-      governorate: data.governorate,
-      district: data.district,
-      role: "member",
-      is_approved: false, // انتظار الموافقة
-      bio: "طلب تسجيل جديد لعشيرة الملالي العنزية"
-    };
-
-    // حفظ في قاعدة البيانات المحلية والسحابية
-    if (typeof window !== "undefined") {
-      const storedPending = localStorage.getItem("almulali_pending_requests");
-      const list = storedPending ? JSON.parse(storedPending) : [];
-      list.push({ profile: newProfile, wives: data.wives, children: data.children, submittedAt: new Date().toISOString() });
-      localStorage.setItem("almulali_pending_requests", JSON.stringify(list));
-    }
-
+  }): Promise<{ success: boolean; message?: string; error?: string }> => {
     try {
-      await supabase.from("profiles").insert({
-        email: data.email,
-        full_name: data.fullName,
+      const cleanEmail = data.email.trim().toLowerCase();
+      const isDev = cleanEmail === "muslimakkeel@gmail.com";
+
+      // 1. إنشاء الحساب في Supabase Auth إذا تم توفير كلمة مرور
+      let authUserId: string | null = null;
+      if (data.password) {
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: data.password,
+        });
+
+        if (authError) {
+          // إذا كان المستخدم مسجلاً مسبقاً في auth، نحاول الاستمرار
+          if (!authError.message.toLowerCase().includes("already registered")) {
+            return { success: false, error: authError.message };
+          }
+        } else {
+          authUserId = authData.user?.id || null;
+        }
+      }
+
+      // 2. إدراج أو تحديث الملف الشخصي في public.profiles
+      const profilePayload = {
+        auth_id: authUserId,
+        email: cleanEmail,
+        full_name: data.fullName.trim(),
         gender: data.gender,
         dob: data.dob,
-        mother_name: data.motherName,
-        phone: data.phone,
+        mother_name: data.motherName.trim(),
+        phone: data.phone.trim(),
         governorate: data.governorate,
-        district: data.district,
-        role: "member",
-        is_approved: false
-      });
-    } catch {
-      // Offline fallback
-    }
+        district: data.district.trim(),
+        role: isDev ? "developer" : "member",
+        is_approved: isDev,
+        bio: isDev
+          ? "مطور المنظومة ومهندس النظم المعماري — أحد أبناء عشيرة الملالي ومؤلف إطار عمل B.R.I.C.K ومحرك الإنفاذ الحتمي."
+          : "أحد أبناء عشيرة الملالي العنزية بالنجف الأشرف."
+      };
 
-    return {
-      success: true,
-      message: "تم حفظ وإرسال طلب تسجيلك بنجاح! طلبك الآن بانتظار موافقة مشرفي العشيرة ليتم تفعيل حسابك."
-    };
+      const { data: profileRow, error: profError } = await supabase
+        .from("profiles")
+        .upsert(profilePayload, { onConflict: "email" })
+        .select()
+        .single();
+
+      if (profError) {
+        console.error("خطأ إدراج الملف الشخصي:", profError);
+        return { success: false, error: "تعذر حفظ بيانات الملف الشخصي في قاعدة البيانات: " + profError.message };
+      }
+
+      const profileId = profileRow.id;
+
+      // 3. إدراج الزوجات في جدول public.marriages
+      if (profileId && data.wives && data.wives.length > 0) {
+        const validWives = data.wives
+          .filter(w => w.wife_name && w.wife_name.trim().length > 0)
+          .map((w, idx) => ({
+            user_id: profileId,
+            wife_number: idx + 1,
+            wife_name: w.wife_name.trim(),
+            wife_tribe: w.wife_tribe.trim(),
+            marriage_date: w.marriage_date || null
+          }));
+
+        if (validWives.length > 0) {
+          await supabase.from("marriages").delete().eq("user_id", profileId);
+          await supabase.from("marriages").insert(validWives);
+        }
+      }
+
+      // 4. إدراج الأبناء في جدول public.children
+      if (profileId && data.children && data.children.length > 0) {
+        const validChildren = data.children
+          .filter(c => c.name && c.name.trim().length > 0)
+          .map((c, idx) => ({
+            parent_id: profileId,
+            child_order: idx + 1,
+            name: c.name.trim(),
+            gender: c.gender,
+            dob: c.dob || "2000-01-01",
+            is_married: c.is_married || false,
+            children_count: c.children_count || 0
+          }));
+
+        if (validChildren.length > 0) {
+          await supabase.from("children").delete().eq("parent_id", profileId);
+          await supabase.from("children").insert(validChildren);
+        }
+      }
+
+      // إذا كان المطور، نثبت حسابه في الذاكرة والحالة فوراً
+      if (isDev) {
+        setUser(profileRow as UserProfile);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("almulali_active_user", JSON.stringify(profileRow));
+        }
+      }
+
+      return {
+        success: true,
+        message: isDev
+          ? "تم توثيق وتفعيل حساب مطور المنظومة فوراً! مرحباً بك يا م. مسلم."
+          : "تم حفظ طلب انتسابك وربط بياناتك بنجاح! طلبك الآن بانتظار اعتماد المشرفين ليتم تفعيل حسابك."
+      };
+    } catch (err: any) {
+      return { success: false, error: err.message || "حدث خطأ غير متوقع أثناء إرسال الطلب." };
+    }
   };
 
-  const testSwitchRole = (newRole: UserRole, gender: Gender = "male") => {
+  // تغيير كلمة المرور عبر Supabase Auth
+  const changePassword = async (newPassword: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || "فشل تغيير كلمة المرور." };
+    }
+  };
+
+  // تحديث بيانات الملف الشخصي والزوجات والأبناء
+  const updateProfileData = async (
+    data: Partial<UserProfile>,
+    wives?: WifeEntry[],
+    children?: ChildEntry[]
+  ): Promise<{ success: boolean; error?: string }> => {
+    if (!user) return { success: false, error: "لا يوجد مستخدم مسجل حالياً." };
+
+    try {
+      // 1. تحديث الملف الشخصي
+      const updatePayload: Record<string, any> = {};
+      if (data.full_name !== undefined) updatePayload.full_name = data.full_name.trim();
+      if (data.dob !== undefined) updatePayload.dob = data.dob;
+      if (data.mother_name !== undefined) updatePayload.mother_name = data.mother_name.trim();
+      if (data.phone !== undefined) updatePayload.phone = data.phone.trim();
+      if (data.governorate !== undefined) updatePayload.governorate = data.governorate;
+      if (data.district !== undefined) updatePayload.district = data.district.trim();
+      if (data.bio !== undefined) updatePayload.bio = data.bio;
+      updatePayload.updated_at = new Date().toISOString();
+
+      const { data: updatedRow, error: updateError } = await supabase
+        .from("profiles")
+        .update(updatePayload)
+        .eq("id", user.id)
+        .select()
+        .single();
+
+      if (updateError) {
+        return { success: false, error: "فشل تحديث البيانات في قاعدة البيانات: " + updateError.message };
+      }
+
+      // 2. تحديث الزوجات إذا تم تمريرها
+      if (wives !== undefined) {
+        await supabase.from("marriages").delete().eq("user_id", user.id);
+        const validWives = wives
+          .filter(w => w.wife_name && w.wife_name.trim().length > 0)
+          .map((w, idx) => ({
+            user_id: user.id,
+            wife_number: idx + 1,
+            wife_name: w.wife_name.trim(),
+            wife_tribe: w.wife_tribe.trim(),
+            marriage_date: w.marriage_date || null
+          }));
+        if (validWives.length > 0) {
+          await supabase.from("marriages").insert(validWives);
+        }
+      }
+
+      // 3. تحديث الأبناء إذا تم تمريرهم
+      if (children !== undefined) {
+        await supabase.from("children").delete().eq("parent_id", user.id);
+        const validChildren = children
+          .filter(c => c.name && c.name.trim().length > 0)
+          .map((c, idx) => ({
+            parent_id: user.id,
+            child_order: idx + 1,
+            name: c.name.trim(),
+            gender: c.gender,
+            dob: c.dob || "2000-01-01",
+            is_married: c.is_married || false,
+            children_count: c.children_count || 0
+          }));
+        if (validChildren.length > 0) {
+          await supabase.from("children").insert(validChildren);
+        }
+      }
+
+      // 4. تحديث الحالة المحلية
+      const newProfile: UserProfile = { ...user, ...updatedRow };
+      setUser(newProfile);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("almulali_active_user", JSON.stringify(newProfile));
+      }
+
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || "حدث خطأ غير متوقع أثناء تحديث البيانات." };
+    }
+  };
+
+  // جلب تفاصيل الزوجات والأبناء من Supabase
+  const loadFamilyDetails = async (profileId: string): Promise<{ wives: WifeEntry[]; children: ChildEntry[] }> => {
+    try {
+      const [wivesRes, childrenRes] = await Promise.all([
+        supabase.from("marriages").select("*").eq("user_id", profileId).order("wife_number"),
+        supabase.from("children").select("*").eq("parent_id", profileId).order("child_order")
+      ]);
+
+      const wives: WifeEntry[] = (wivesRes.data || []).map((w: any) => ({
+        id: w.id,
+        wife_number: w.wife_number,
+        wife_name: w.wife_name,
+        wife_tribe: w.wife_tribe,
+        marriage_date: w.marriage_date || ""
+      }));
+
+      const children: ChildEntry[] = (childrenRes.data || []).map((c: any) => ({
+        id: c.id,
+        child_order: c.child_order,
+        name: c.name,
+        gender: c.gender,
+        dob: c.dob,
+        is_married: c.is_married,
+        children_count: c.children_count
+      }));
+
+      return { wives, children };
+    } catch (err) {
+      console.error("خطأ تحميل تفاصيل الأسرة:", err);
+      return { wives: [], children: [] };
+    }
+  };
+
+  // محاكاة الأدوار والستر النسوي لأغراض المعاينة والتجربة
+  const testSwitchRole = (newRole: UserRole, targetGender: Gender = "male") => {
     if (newRole === "visitor") {
       setUser(null);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("almulali_active_user");
+      }
       return;
     }
-    const updated: UserProfile = {
-      id: "role-test-" + newRole,
+
+    const previewProfile: UserProfile = {
+      id: "preview-" + newRole,
       email: `${newRole}@almulali.iq`,
       full_name: newRole === "developer" 
         ? "م. مسلم عقيل عبد الحسن العنزي (مطور المنظومة)"
         : newRole === "sheikh"
         ? "الشيخ العام لعشيرة الملالي"
         : newRole === "trustee"
-        ? "معتمد العشيرة للأنساب"
+        ? "معتمد العشيرة للأنساب والتوثيق"
         : newRole === "supervisor"
         ? "مشرف التدقيق والاعتماد"
-        : gender === "female"
+        : targetGender === "female"
         ? "ابنة كريمة من عشيرة الملالي"
         : "عضو كريم من عشيرة الملالي",
-      gender: gender,
+      gender: targetGender,
       dob: "1980-01-01",
-      mother_name: gender === "female" ? "السيدة الكريمة فاطمة" : "محجوبة في السجل المصون",
+      mother_name: targetGender === "female" ? "السيدة الكريمة فاطمة" : "محجوبة في السجل المصون",
       phone: "+9647801234567",
       governorate: "النجف الأشرف",
       district: "حي الغدير",
       role: newRole,
       is_approved: true,
-      bio: "سيرة ذاتية موثقة في المنصة الرسمية."
+      bio: "معاينة تجريبية لاختبار الصلاحيات والستر النسوي في منصة عشيرة الملالي."
     };
-    setUser(updated);
+
+    setUser(previewProfile);
   };
 
   const role = user ? user.role : "visitor";
   const isApproved = user ? user.is_approved : false;
-  const gender = user ? user.gender : "male";
+  const currentGender = user ? user.gender : "male";
   const isDeveloper = role === "developer";
   const isSupervisor = role === "supervisor" || role === "developer" || role === "sheikh" || role === "trustee";
 
@@ -221,12 +504,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         role,
         isApproved,
-        gender,
+        gender: currentGender,
         isDeveloper,
         isSupervisor,
+        isLoading,
         login,
         logout,
         submitRegistration,
+        changePassword,
+        updateProfileData,
+        loadFamilyDetails,
         testSwitchRole,
       }}
     >
