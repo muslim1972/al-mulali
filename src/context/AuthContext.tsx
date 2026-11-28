@@ -45,10 +45,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const supabase = createClient();
 
-  // جلب الملف الشخصي وربطه بـ auth_id
+  // جلب الملف الشخصي المطابق من Supabase
   const fetchUserProfile = useCallback(async (authId: string, email?: string): Promise<UserProfile | null> => {
     try {
-      // 1. البحث بواسطة auth_id أو email
       let query = supabase.from("profiles").select("*");
       if (email) {
         query = query.or(`auth_id.eq.${authId},email.eq.${email.toLowerCase()}`);
@@ -59,13 +58,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data, error } = await query.maybeSingle();
 
       if (error) {
-        console.error("خطأ استرجاع الملف الشخصي من Supabase:", error);
+        console.error("خطأ استرجاع الملف الشخصي:", error);
         return null;
       }
 
       if (data) {
-        // إذا كان الحساب غير مربوط بـ auth_id، نقوم بتحديثه
-        if (!data.auth_id) {
+        // تحديث auth_id إذا لم يكن مرتبطاً
+        if (!data.auth_id && authId) {
           await supabase.from("profiles").update({ auth_id: authId }).eq("id", data.id);
           data.auth_id = authId;
         }
@@ -99,7 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return null;
   }, [supabase]);
 
-  // التحقق الأولي من جلسة Supabase والاشتراك في تغيرات الجلسة
+  // إدارة الجلسة الحقيقية فقط بدون أي جلسات وهمية
   useEffect(() => {
     let isMounted = true;
 
@@ -109,22 +108,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (session?.user && isMounted) {
           await fetchUserProfile(session.user.id, session.user.email);
         } else if (isMounted) {
-          // التحقق مما إذا كان هناك مستخدم محفوظ محلياً
-          const saved = localStorage.getItem("almulali_active_user");
-          if (saved) {
-            try {
-              const parsed = JSON.parse(saved);
-              // لا نعيّن تلقائياً إلا إذا كان حقيقياً
-              if (parsed && parsed.id) {
-                setUser(parsed);
-              }
-            } catch {
-              localStorage.removeItem("almulali_active_user");
-            }
+          // إذا لم تكن هناك جلسة نشطة حقيقية في Supabase، نضمن أن الحالة زائر غير مسجل
+          setUser(null);
+          if (typeof window !== "undefined") {
+            localStorage.removeItem("almulali_active_user");
           }
         }
       } catch (err) {
         console.error("خطأ تهيئة الجلسة:", err);
+        if (isMounted) {
+          setUser(null);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -153,7 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [supabase, fetchUserProfile]);
 
-  // تسجيل الدخول الحقيقي عبر Supabase Auth
+  // تسجيل الدخول الحقيقي عبر Supabase Auth مع رسائل عربية كريمة
   const login = async (email: string, pass: string): Promise<{ success: boolean; error?: string; message?: string }> => {
     try {
       const cleanEmail = email.trim().toLowerCase();
@@ -163,7 +157,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (error) {
-        return { success: false, error: error.message };
+        let arabicMessage = "بيانات الدخول غير صحيحة. يرجى التأكد من البريد الإلكتروني وكلمة المرور.";
+        if (error.message.toLowerCase().includes("invalid login credentials")) {
+          arabicMessage = "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى التأكد من كتابتها بشكل صحيح.";
+        } else if (error.message.toLowerCase().includes("email not confirmed")) {
+          arabicMessage = "البريد الإلكتروني بانتظار التأكيد.";
+        } else if (error.message.toLowerCase().includes("rate limit")) {
+          arabicMessage = "تم تجاوز عدد المحاولات المسموح بها، يرجى الانتظار قليلاً ثم إعادة المحاولة.";
+        }
+        return { success: false, error: arabicMessage };
       }
 
       if (data.user) {
@@ -172,7 +174,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (!profile.is_approved && profile.role !== "developer") {
             return {
               success: true,
-              message: "تم تسجيل الدخول بنجاح! حسابك بانتظار اعتماد المشرفين وستتمكن من المشاركة الكاملة فور التفعيل."
+              message: "تم تسجيل الدخول بنجاح! حسابك قيد مراجعة المشرفين وسيتفعل بالكامل قريباً."
             };
           }
           return { success: true };
@@ -186,7 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // تسجيل الخروج
+  // تسجيل الخروج التام
   const logout = async () => {
     try {
       await supabase.auth.signOut();
@@ -227,7 +229,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         if (authError) {
-          // إذا كان المستخدم مسجلاً مسبقاً في auth، نحاول الاستمرار
           if (!authError.message.toLowerCase().includes("already registered")) {
             return { success: false, error: authError.message };
           }
@@ -261,7 +262,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .single();
 
       if (profError) {
-        console.error("خطأ إدراج الملف الشخصي:", profError);
         return { success: false, error: "تعذر حفظ بيانات الملف الشخصي في قاعدة البيانات: " + profError.message };
       }
 
@@ -305,7 +305,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // إذا كان المطور، نثبت حسابه في الذاكرة والحالة فوراً
       if (isDev) {
         setUser(profileRow as UserProfile);
         if (typeof window !== "undefined") {
@@ -350,7 +349,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!user) return { success: false, error: "لا يوجد مستخدم مسجل حالياً." };
 
     try {
-      // 1. تحديث الملف الشخصي
       const updatePayload: Record<string, any> = {};
       if (data.full_name !== undefined) updatePayload.full_name = data.full_name.trim();
       if (data.dob !== undefined) updatePayload.dob = data.dob;
@@ -372,7 +370,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, error: "فشل تحديث البيانات في قاعدة البيانات: " + updateError.message };
       }
 
-      // 2. تحديث الزوجات إذا تم تمريرها
+      // تحديث الزوجات
       if (wives !== undefined) {
         await supabase.from("marriages").delete().eq("user_id", user.id);
         const validWives = wives
@@ -389,7 +387,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // 3. تحديث الأبناء إذا تم تمريرهم
+      // تحديث الأبناء
       if (children !== undefined) {
         await supabase.from("children").delete().eq("parent_id", user.id);
         const validChildren = children
@@ -408,7 +406,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // 4. تحديث الحالة المحلية
       const newProfile: UserProfile = { ...user, ...updatedRow };
       setUser(newProfile);
       if (typeof window !== "undefined") {
@@ -454,7 +451,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // محاكاة الأدوار والستر النسوي لأغراض المعاينة والتجربة
+  // محاكاة سريعة عند الطلب فقط
   const testSwitchRole = (newRole: UserRole, targetGender: Gender = "male") => {
     if (newRole === "visitor") {
       setUser(null);

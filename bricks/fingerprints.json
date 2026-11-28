@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-28T15:09:11.444Z",
+  "generated_at": "2026-11-28T15:26:39.798Z",
   "algorithm": "sha256",
   "total_files": 19,
   "files": {
     "src/app/globals.css": "3f24e16a3d7d8182fa1cf31a8784c0faaf1cffc32325cec5a859ffcb70161185",
     "src/app/layout.tsx": "28b98e690b7e9c157c476fa9c169b7ca1f93c429b0c255386d6ec74872aa8144",
-    "src/app/login/page.tsx": "e9ae6e5bdef910ec094c62308108bf2d4a4cb38ae784988d858c32deea828698",
-    "src/components/Navbar.tsx": "d05cb84ed6480ab13cdcc0ad260fd44adb828ac3b5734209e44f6d3313ab74f3",
-    "src/context/AuthContext.tsx": "c15d3bdbbcd8e8cf26152689a41a5996232c8d4749951c301964447d26c656ac",
+    "src/app/login/page.tsx": "eb22b5040c2785ece77b29e132195fa3fd2120a4180c7a8e873079c7fdff0984",
+    "src/components/Navbar.tsx": "8527baa476551594d64e72140e45fb1d63ae5cbfd700d59c0d5f48aaa8a89b7b",
+    "src/context/AuthContext.tsx": "c8f8ef1a159c5d030d4e7de24911c02ebdb80727f19809b96e6db056e59d180d",
     "src/context/ThemeContext.tsx": "f50508ca1376f5248bd5a5c75ebfcec2b2a6a8a64fee8d572325c259279cd12f",
     "src/lib/types.ts": "5b341538946173154dd45bb703097cc8a8ccb82df830c259377b0b50f934e932",
     "src/lib/iraq-data.ts": "51485b53380bed5c062a3510e939baef0ab7d7fe3759f25b23c703055a362c38",
