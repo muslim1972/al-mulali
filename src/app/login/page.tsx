@@ -35,30 +35,30 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full rounded-3xl bg-stone-900 border border-stone-800 p-8 space-y-6 shadow-2xl relative">
+      <div className="max-w-md w-full rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 space-y-6 shadow-xl dark:shadow-2xl relative transition-colors">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-600 to-stone-900 border border-amber-500/40 flex items-center justify-center mx-auto shadow-lg shadow-amber-950/30">
-            <TreePine className="w-6 h-6 text-amber-200" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-600 to-amber-800 border border-amber-500/40 flex items-center justify-center mx-auto shadow-md">
+            <TreePine className="w-6 h-6 text-amber-100" />
           </div>
-          <h1 className="text-2xl font-bold font-amiri text-stone-100">
+          <h1 className="text-2xl font-bold font-amiri text-stone-900 dark:text-stone-100">
             تسجيل دخول أبناء العشيرة
           </h1>
-          <p className="text-xs text-stone-400">
-            المنصة الرسمية الموحدة لعشيرة الملالي العنزية
+          <p className="text-xs text-stone-600 dark:text-stone-400">
+            المنصة الرسمية الموحدة لعشيرة الملالي العنزية بالنجف الأشرف
           </p>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/50 text-rose-200 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
+          <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/50 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600 dark:text-rose-400" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="space-y-1.5">
-            <label className="font-semibold text-stone-200 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-amber-400" />
+            <label className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>البريد الإلكتروني</span>
             </label>
             <input
@@ -67,13 +67,13 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-100 focus:outline-none focus:border-amber-500 font-mono"
+              className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-semibold text-stone-200 flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-amber-400" />
+            <label className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>كلمة المرور</span>
             </label>
             <input
@@ -82,35 +82,34 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-100 focus:outline-none focus:border-amber-500 font-mono"
+              className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-amber-500 font-mono"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-950 font-bold text-sm transition-all shadow-lg shadow-amber-950/40 disabled:opacity-50"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-950 font-bold text-sm transition-all shadow-md disabled:opacity-50"
           >
             {isLoading ? "جارٍ التحقق..." : "تسجيل الدخول"}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-stone-800 text-center space-y-3">
-          <p className="text-xs text-stone-400">
+        <div className="pt-4 border-t border-stone-200 dark:border-stone-800 text-center space-y-3">
+          <p className="text-xs text-stone-600 dark:text-stone-400">
             لست عضواً مسجلاً بعد؟
           </p>
           <Link
             href="/register"
-            className="inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300 underline"
+            className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
           >
             <UserCheck className="w-4 h-4" />
             <span>تقديم طلب انتساب لعشيرة الملالي</span>
           </Link>
         </div>
 
-        {/* تنبيه سريع للتجربة */}
-        <div className="p-3 bg-stone-950/60 rounded-xl border border-stone-800/80 text-[11px] text-stone-400 leading-relaxed text-center">
-          💡 للتجربة السريعة: اكتب أي بريد (مثل <code className="text-amber-300">muslimakkeel@gmail.com</code> للمطور أو أي ايميل) للدخول الفوري.
+        <div className="p-3 bg-stone-50 dark:bg-stone-950/60 rounded-xl border border-stone-200 dark:border-stone-800/80 text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed text-center">
+          💡 للتجربة السريعة: اكتب أي بريد (مثل <code className="text-amber-700 dark:text-amber-300 font-bold">muslimakkeel@gmail.com</code> للدخول بصلاحيات المطور، أو أي بريد تجريبي).
         </div>
       </div>
     </div>

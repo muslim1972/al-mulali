@@ -10,21 +10,29 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<"dark" | "light">("dark"); // Default dark mode as preferred in modern apps
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  const applyTheme = (targetTheme: "dark" | "light") => {
+    if (typeof document !== "undefined") {
+      const root = document.documentElement;
+      if (targetTheme === "dark") {
+        root.classList.remove("light");
+        root.classList.add("dark");
+        root.style.colorScheme = "dark";
+      } else {
+        root.classList.remove("dark");
+        root.classList.add("light");
+        root.style.colorScheme = "light";
+      }
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("almulali_theme");
-      if (stored === "light" || stored === "dark") {
-        setTheme(stored);
-        if (stored === "dark") {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
-      } else {
-        document.documentElement.classList.add("dark");
-      }
+      const stored = localStorage.getItem("almulali_theme") as "dark" | "light" | null;
+      const initialTheme = stored === "light" ? "light" : "dark";
+      setTheme(initialTheme);
+      applyTheme(initialTheme);
     }
   }, []);
 
@@ -33,12 +41,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setTheme(nextTheme);
     if (typeof window !== "undefined") {
       localStorage.setItem("almulali_theme", nextTheme);
-      if (nextTheme === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
     }
+    applyTheme(nextTheme);
   };
 
   return (

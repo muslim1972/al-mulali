@@ -13,6 +13,10 @@
 # Production
 /build
 
+# Supabase Temp
+supabase/.temp/
+.supabase/
+
 # Misc
 .DS_Store
 *.pem
