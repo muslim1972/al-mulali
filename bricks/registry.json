@@ -1,0 +1,92 @@
+{
+  "project": "al-mulali",
+  "version": "1.0.0",
+  "engine_version": "v4.0",
+  "architect": "Eng. Muslim Aqeel Abdul-Hassan Al-Anzi",
+  "kernels": {
+    "BRICK-01-CORE": {
+      "name": "Platform & Core Kernel",
+      "name_ar": "النواة الأساسية والمنظومة",
+      "files": [
+        "src/app/globals.css",
+        "src/app/layout.tsx",
+        "src/app/login/page.tsx",
+        "src/components/Navbar.tsx",
+        "src/context/AuthContext.tsx",
+        "src/context/ThemeContext.tsx",
+        "src/lib/types.ts",
+        "src/lib/iraq-data.ts",
+        "src/utils/supabase/client.ts",
+        "src/utils/supabase/server.ts",
+        "src/utils/supabase/middleware.ts"
+      ],
+      "tables": [
+        "system_settings",
+        "audit_logs"
+      ]
+    },
+    "BRICK-02-TREE": {
+      "name": "Genealogy & Tree Kernel",
+      "name_ar": "نواة الشجرة الجينية والأنساب",
+      "files": [
+        "src/app/tree/page.tsx"
+      ],
+      "tables": [
+        "tribes",
+        "tree_nodes",
+        "marriages",
+        "cohort_cache"
+      ]
+    },
+    "BRICK-03-SOCIAL": {
+      "name": "Social Feed & Media Kernel",
+      "name_ar": "نواة التواصل والميديا",
+      "files": [
+        "src/app/feed/page.tsx"
+      ],
+      "tables": [
+        "posts",
+        "post_reactions",
+        "post_comments",
+        "media_assets"
+      ]
+    },
+    "BRICK-04-HERITAGE": {
+      "name": "Heritage & Landing Kernel",
+      "name_ar": "نواة الهبوط والتراث التاريخي",
+      "files": [
+        "src/app/page.tsx"
+      ],
+      "tables": [
+        "heritage_books",
+        "photo_gallery"
+      ]
+    },
+    "BRICK-05-PROFILES": {
+      "name": "Profiles & Biographies Kernel",
+      "name_ar": "نواة السير والملفات الشخصية",
+      "files": [
+        "src/app/biographies/page.tsx",
+        "src/app/profile/page.tsx"
+      ],
+      "tables": [
+        "profiles",
+        "biographies",
+        "bio_comments"
+      ]
+    },
+    "BRICK-06-GOVERNANCE": {
+      "name": "Governance & Verification Kernel",
+      "name_ar": "نواة الحوكمة والاعتماد والرتب",
+      "files": [
+        "src/app/admin/page.tsx",
+        "src/app/register/page.tsx"
+      ],
+      "tables": [
+        "user_roles",
+        "registration_requests",
+        "admin_actions"
+      ]
+    }
+  }
+}

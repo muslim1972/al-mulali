@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-28T07:55:07.237Z",
+  "algorithm": "sha256",
+  "total_files": 18,
+  "files": {
+    "src/app/globals.css": "69e48c9d322afa20cceefaca4dfaaadef1cdbe98971ddc68c42c3b90bc933787",
+    "src/app/layout.tsx": "aac89cb63270063d6f41273b97d6a3cbbb3e3bf5d15334030d3d258321c4205b",
+    "src/app/login/page.tsx": "eb652f68a852d6d45b3248bb280da70c377c01286afd2980d980062c2140fb79",
+    "src/components/Navbar.tsx": "abb46ebf625471ac96b5ff4b4b40de55a7c0a151b6f5cc4f5a2f601254bfe1c4",
+    "src/context/AuthContext.tsx": "c8b89f7c4bfcee0860b4e687144327b9f4eda7b7b6a9d1ffb5598b9d6c1719df",
+    "src/context/ThemeContext.tsx": "8e512a46cafe41090d654e00a73b137fe93ee19b10ccaee5edfa6e75a86b6716",
+    "src/lib/types.ts": "5b341538946173154dd45bb703097cc8a8ccb82df830c259377b0b50f934e932",
+    "src/lib/iraq-data.ts": "51485b53380bed5c062a3510e939baef0ab7d7fe3759f25b23c703055a362c38",
+    "src/utils/supabase/client.ts": "d7111c624d8536a26e5394b3ba91fe181414a612cc15d7f5855bbcd1e85e5358",
+    "src/utils/supabase/server.ts": "0a55010825efd460002ce12e15fe821f4e671259869af1c68f035ba3ff9a16a4",
+    "src/utils/supabase/middleware.ts": "c67a2e84c16b94bb54e3239a0afac53ce13cdbafc60a9e4ed83cd858c549209f",
+    "src/app/tree/page.tsx": "7f6314d51ac0bf99fcf4c016a2d2ae1720bca386f4ae3d1194611edea3aa3b75",
+    "src/app/feed/page.tsx": "44393c5ff5eb2089cd89348061d90d912b2c5648eac5cbca1a2f05d9cc450c0b",
+    "src/app/page.tsx": "1093eace30754a476c94a3ab6a83d9463c53622fb67d9e5d5309b582bbb1f0ab",
+    "src/app/biographies/page.tsx": "0822cdbeb5c54829381a00b1da43701cc100f35cbe133634e2106ace1b4192dd",
+    "src/app/profile/page.tsx": "9007dfa644dfd90590be7c653dfd4fb796f5143b1a18b945b22d74709290c7b5",
+    "src/app/admin/page.tsx": "f8da2318c987b013649d4aa1a3526688b52b3beec042c8788d5c2de81215dd5f",
+    "src/app/register/page.tsx": "57f0b6ca0f238d31243b04235b038a2617ae3ebaf5077ff5c95cefc171e786f8"
+  }
+}
